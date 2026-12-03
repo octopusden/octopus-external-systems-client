@@ -16,7 +16,9 @@ import org.slf4j.LoggerFactory
  * - `Authorization` and `Proxy-Authorization`: a known scheme (Basic, Bearer, Token, Digest,
  *   Negotiate, NTLM, AWS4-HMAC-SHA256) is kept as written and the credentials are replaced,
  *   e.g. `Bearer abc` becomes `Bearer ***`. Any other value becomes `***`.
- * - `Cookie` (request) and `Set-Cookie` (response): the whole value becomes `***`.
+ * - `Cookie` and `Set-Cookie`: the whole value becomes `***`.
+ *
+ * The same set of headers is masked in requests and in responses.
  *
  * Only the copy handed to Feign's logging is masked. The request that is sent and the response that is
  * returned to the caller keep their original headers.
@@ -41,7 +43,7 @@ class RedactingSlf4jLogger(
             Request.create(
                 request.httpMethod(),
                 request.url(),
-                maskHeaders(request.headers(), MASKED_REQUEST_HEADERS),
+                maskHeaders(request.headers()),
                 request.body(),
                 request.charset(),
                 request.requestTemplate(),
@@ -56,12 +58,12 @@ class RedactingSlf4jLogger(
         elapsedTime: Long,
     ): Response {
         if (!slf4jLogger.isDebugEnabled) {
-            return super.logAndRebufferResponse(configKey, logLevel, response, elapsedTime)
+            return response
         }
         val masked =
             response
                 .toBuilder()
-                .headers(maskHeaders(response.headers(), MASKED_RESPONSE_HEADERS))
+                .headers(maskHeaders(response.headers()))
                 .build()
         // The body is shared with the original response and read once by Feign, which returns it rebuffered.
         return super
@@ -71,12 +73,9 @@ class RedactingSlf4jLogger(
             .build()
     }
 
-    private fun maskHeaders(
-        headers: Map<String, Collection<String>>,
-        sensitive: Set<String>,
-    ): Map<String, Collection<String>> =
+    private fun maskHeaders(headers: Map<String, Collection<String>>): Map<String, Collection<String>> =
         headers.mapValues { (name, values) ->
-            if (sensitive.any { it.equals(name, ignoreCase = true) }) {
+            if (MASKED_HEADERS.any { it.equals(name, ignoreCase = true) }) {
                 values.map { mask(name, it) }
             } else {
                 values
@@ -99,7 +98,6 @@ class RedactingSlf4jLogger(
     companion object {
         private const val MASK = "***"
         private val KNOWN_SCHEMES = setOf("Basic", "Bearer", "Token", "Digest", "Negotiate", "NTLM", "AWS4-HMAC-SHA256")
-        private val MASKED_REQUEST_HEADERS = setOf("Authorization", "Proxy-Authorization", "Cookie")
-        private val MASKED_RESPONSE_HEADERS = setOf("Set-Cookie")
+        private val MASKED_HEADERS = setOf("Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie")
     }
 }

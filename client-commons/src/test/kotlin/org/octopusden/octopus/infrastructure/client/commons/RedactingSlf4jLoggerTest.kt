@@ -12,6 +12,7 @@ import feign.Response
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -152,6 +153,55 @@ class RedactingSlf4jLoggerTest {
 
         assertEquals(listOf("JSESSIONID=secret-session"), response.headers()["Set-Cookie"]?.toList())
         assertEquals("{\"ok\":true}", response.body().asReader(StandardCharsets.UTF_8).use { it.readText() })
+    }
+
+    @Test
+    fun `authorization headers in a response are masked in the log but kept for the caller`() {
+        val response =
+            call(
+                emptyMap(),
+                mapOf(
+                    "Authorization" to listOf("Bearer secret-resp"),
+                    "Proxy-Authorization" to listOf("Basic secret-proxy-resp"),
+                ),
+            )
+
+        val out = output()
+        assertTrue(out.contains("authorization: Bearer ***", ignoreCase = true), out)
+        assertTrue(out.contains("proxy-authorization: Basic ***", ignoreCase = true), out)
+        assertFalse(out.contains("secret-resp"), out)
+        assertFalse(out.contains("secret-proxy-resp"), out)
+
+        assertEquals(listOf("Bearer secret-resp"), response.headers()["Authorization"]?.toList())
+        assertEquals(listOf("Basic secret-proxy-resp"), response.headers()["Proxy-Authorization"]?.toList())
+    }
+
+    @Test
+    fun `response is returned as is and nothing is logged when debug is off`() {
+        logbackLogger.level = Level.INFO
+        val request = Request.create(Request.HttpMethod.GET, "http://localhost/api", emptyMap(), null, null, null)
+        val response =
+            Response
+                .builder()
+                .status(200)
+                .request(request)
+                .headers(mapOf("Set-Cookie" to listOf("secret-session")))
+                .body("{}", StandardCharsets.UTF_8)
+                .build()
+
+        val method =
+            feign.Logger::class.java.getDeclaredMethod(
+                "logAndRebufferResponse",
+                String::class.java,
+                feign.Logger.Level::class.java,
+                Response::class.java,
+                Long::class.javaPrimitiveType,
+            )
+        method.isAccessible = true
+        val result = method.invoke(logger, "Api#call", feign.Logger.Level.FULL, response, 1L)
+
+        assertSame(response, result)
+        assertTrue(appender.list.isEmpty())
     }
 
     @Test
