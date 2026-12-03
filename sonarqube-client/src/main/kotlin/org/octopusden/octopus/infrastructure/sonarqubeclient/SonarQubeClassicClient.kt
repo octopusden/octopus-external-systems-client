@@ -10,8 +10,8 @@ import feign.RequestInterceptor
 import feign.httpclient.ApacheHttpClient
 import feign.jackson.JacksonDecoder
 import feign.jackson.JacksonEncoder
-import feign.slf4j.Slf4jLogger
 import org.octopusden.octopus.infrastructure.client.commons.ClientParametersProvider
+import org.octopusden.octopus.infrastructure.client.commons.RedactingSlf4jLogger
 import org.octopusden.octopus.infrastructure.sonarqubeclient.dto.SonarQubeComponentList
 import org.octopusden.octopus.infrastructure.sonarqubeclient.dto.SonarQubeMeasureList
 
@@ -51,7 +51,7 @@ class SonarQubeClassicClient(
             .encoder(JacksonEncoder(objectMapper))
             .decoder(JacksonDecoder(objectMapper))
             .requestInterceptor(interceptor)
-            .logger(Slf4jLogger(SonarQubeClient::class.java))
+            .logger(RedactingSlf4jLogger(SonarQubeClient::class.java))
             .logLevel(Logger.Level.FULL)
             .target(SonarQubeClient::class.java, apiUrl)
     }

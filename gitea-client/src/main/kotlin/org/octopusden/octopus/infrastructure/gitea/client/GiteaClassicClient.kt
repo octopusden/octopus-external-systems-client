@@ -8,8 +8,8 @@ import feign.Logger
 import feign.RequestInterceptor
 import feign.httpclient.ApacheHttpClient
 import feign.jackson.JacksonEncoder
-import feign.slf4j.Slf4jLogger
 import org.octopusden.octopus.infrastructure.client.commons.ClientParametersProvider
+import org.octopusden.octopus.infrastructure.client.commons.RedactingSlf4jLogger
 import org.octopusden.octopus.infrastructure.gitea.client.dto.GiteaCreateHook
 import org.octopusden.octopus.infrastructure.gitea.client.dto.GiteaCreateOrganization
 import org.octopusden.octopus.infrastructure.gitea.client.dto.GiteaCreatePullRequest
@@ -180,7 +180,7 @@ class GiteaClassicClient(
                 .encoder(JacksonEncoder(objectMapper))
                 .decoder(GiteaClientDecoder(objectMapper))
                 .requestInterceptor(interceptor)
-                .logger(Slf4jLogger(GiteaClient::class.java))
+                .logger(RedactingSlf4jLogger(GiteaClient::class.java))
                 .logLevel(Logger.Level.FULL)
                 .target(GiteaClient::class.java, apiUrl)
     }
