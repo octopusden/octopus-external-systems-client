@@ -8,7 +8,6 @@ import feign.Logger
 import feign.RequestInterceptor
 import feign.httpclient.ApacheHttpClient
 import feign.jackson.JacksonEncoder
-import feign.slf4j.Slf4jLogger
 import org.octopusden.octopus.infrastructure.bitbucket.client.dto.BitbucketBuildStatus
 import org.octopusden.octopus.infrastructure.bitbucket.client.dto.BitbucketCreateBuildStatus
 import org.octopusden.octopus.infrastructure.bitbucket.client.dto.BitbucketCreateProject
@@ -20,6 +19,7 @@ import org.octopusden.octopus.infrastructure.bitbucket.client.dto.BitbucketDelet
 import org.octopusden.octopus.infrastructure.bitbucket.client.dto.BitbucketEntityList
 import org.octopusden.octopus.infrastructure.bitbucket.client.dto.BitbucketUpdateRepository
 import org.octopusden.octopus.infrastructure.bitbucket.client.dto.DefaultReviewersQuery
+import org.octopusden.octopus.infrastructure.client.commons.RedactingSlf4jLogger
 
 class BitbucketClassicClient(
     apiParametersProvider: BitbucketClientParametersProvider,
@@ -195,7 +195,7 @@ class BitbucketClassicClient(
                 .decoder(BitbucketClientResponseDecoder(objectMapper))
                 .errorDecoder(BitbucketClientErrorDecoder(objectMapper))
                 .requestInterceptor(interceptor)
-                .logger(Slf4jLogger(BitbucketClient::class.java))
+                .logger(RedactingSlf4jLogger(BitbucketClient::class.java))
                 .logLevel(Logger.Level.FULL)
                 .target(BitbucketClient::class.java, apiUrl)
     }
