@@ -47,8 +47,8 @@ objects:
               value: "false"
             - name: GITEA__security__INSTALL_LOCK
               value: "true"
-            - name: GITEA__webhook__ALLOWED_HOST_LIST
-              value: "*"
+            - name: GITEA__security__ALLOWED_HOST_LIST
+              value: "private"
             - name: GITEA__migrations__ALLOWED_DOMAINS
               value: "*"
             - name: GITEA__migrations__ALLOW_LOCALNETWORKS

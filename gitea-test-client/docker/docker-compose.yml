@@ -7,7 +7,7 @@ services:
     environment:
       - "GITEA__server__OFFLINE_MODE=false"
       - "GITEA__security__INSTALL_LOCK=true"
-      - "GITEA__webhook__ALLOWED_HOST_LIST=*"
+      - "GITEA__security__ALLOWED_HOST_LIST=private"
       - "GITEA__migrations__ALLOWED_DOMAINS=*"
       - "GITEA__migrations__ALLOW_LOCALNETWORKS=true"
     restart: always
@@ -21,7 +21,7 @@ services:
     environment:
       - "GITEA__server__OFFLINE_MODE=false"
       - "GITEA__security__INSTALL_LOCK=true"
-      - "GITEA__webhook__ALLOWED_HOST_LIST=*"
+      - "GITEA__security__ALLOWED_HOST_LIST=private"
       - "GITEA__migrations__ALLOWED_DOMAINS=*"
       - "GITEA__migrations__ALLOW_LOCALNETWORKS=true"
     restart: always
