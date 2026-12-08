@@ -71,7 +71,7 @@ class TeamcityClassicClientTest {
                 TeamcityTestConfiguration(
                     name = "v26",
                     host = hostTeamcity2026,
-                    version = "2026.2 (build 238924)",
+                    version = "2026.3 (build 268273)",
                 ),
             )
 
