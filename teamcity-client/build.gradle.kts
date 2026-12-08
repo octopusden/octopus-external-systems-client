@@ -129,7 +129,7 @@ ocTemplate {
                     "CPU_REQUEST" to "50m",
                     "CPU_LIMIT" to "2000m",
                     "MEMORY_REQUEST" to "1.5Gi",
-                    "MEMORY_LIMIT" to "3Gi",
+                    "MEMORY_LIMIT" to "2.5Gi",
                 ),
             )
         }
