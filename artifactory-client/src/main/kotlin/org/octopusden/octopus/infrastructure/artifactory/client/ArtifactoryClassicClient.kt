@@ -135,7 +135,7 @@ class ArtifactoryClassicClient(
             errorDecoder: ArtifactoryClientErrorDecoder,
             feignClient: Client,
         ): ArtifactoryClient =
-            buildFeignBuilder(feignClient, interceptor, objectMapper, Logger.Level.FULL)
+            buildFeignBuilder(feignClient, interceptor, objectMapper, Logger.Level.BASIC)
                 .errorDecoder(errorDecoder)
                 .target(ArtifactoryClient::class.java, apiUrl)
 

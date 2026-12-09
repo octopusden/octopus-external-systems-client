@@ -332,6 +332,45 @@ tasks.register("coverageDataCheck") {
     }
 }
 
+// Feign's FULL and HEADERS log levels write the Authorization header (FULL also the bodies) to the log.
+// Checked from the root rather than inside a client module so the rule lives with the other gates and
+// no published module's test has to read its siblings' sources.
+val feignLogLevelSources = fileTree(rootDir) {
+    include("*/src/main/**/*.kt", "*/src/main/**/*.java")
+}
+val feignLogLevelRoot = rootDir
+val feignLogLevelMarker = layout.buildDirectory.file("feign-log-level-check/passed")
+tasks.register("feignLogLevelCheck") {
+    group = "verification"
+    description = "Fails when a client uses a Feign log level that logs the Authorization header"
+    inputs.files(feignLogLevelSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(feignLogLevelMarker)
+    val sources = feignLogLevelSources
+    val root = feignLogLevelRoot
+    val marker = feignLogLevelMarker
+    doLast {
+        val unsafe = Regex("""Level\.(FULL|HEADERS)\b""")
+        val offending = sources.flatMap { file ->
+            file.readLines().mapIndexedNotNull { index, line ->
+                if (unsafe.containsMatchIn(line)) "${file.relativeTo(root)}:${index + 1}: ${line.trim()}" else null
+            }
+        }
+        check(offending.isEmpty()) {
+            "Feign log levels FULL and HEADERS log the Authorization header (FULL also the bodies). " +
+                "Use Logger.Level.BASIC:\n" + offending.joinToString("\n")
+        }
+        check(sources.any { file -> file.readText().contains(".logLevel(") }) {
+            "No scanned source calls .logLevel(, so the check would pass vacuously. " +
+                "Update feignLogLevelCheck if the clients no longer set a log level this way."
+        }
+        marker.get().asFile.apply { parentFile.mkdirs() }.writeText("ok")
+    }
+}
+
+tasks.named("check") {
+    dependsOn("feignLogLevelCheck")
+}
+
 // New code must arrive with tests. The plugin's aggregate floor only catches a collapse, so this is
 // the gate that looks at the change itself. The base ref has to exist locally - the quality workflow
 // fetches it (see quality.yml); -PdeltaCoverage.baseRef=<ref> and -PdeltaCoverage.minLineRatio=<0..1>
