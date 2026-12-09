@@ -7,7 +7,7 @@ data class TeamcityProject(
 //    val parentProjectName: String? = null,
     val archived: Boolean? = null,
 //    val virtual: Boolean? = null,
-//    val description: String? = null,
+    val description: String? = null,
     val href: String,
     val webUrl: String,
     val parentProject: TeamcityProject? = null,

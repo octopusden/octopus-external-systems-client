@@ -183,6 +183,54 @@ class TeamcityClassicClientTest {
 
     @ParameterizedTest
     @MethodSource("teamcityContexts")
+    fun testProjectDescription(config: TeamcityTestConfiguration) {
+        val client = createClient(config)
+        withProject(client, "TestProjectDescription") { project ->
+            val marker = "octopus-provisioning:v1 componentId=${UUID.randomUUID()} minorVersion=1.0 " +
+                "parentProjectId=RDDepartment provisioningConfiguration={a=\"b\"} state=started"
+            client.setProjectDescription(project.id, marker)
+            assertEquals(marker, client.getProject(project.id).description)
+
+            val updated = marker.replace("state=started", "state=complete")
+            client.setProjectDescription(ProjectLocator(id = project.id), updated)
+            assertEquals(updated, client.getProject(project.id).description)
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("teamcityContexts")
+    fun testProjectWithoutDescription(config: TeamcityTestConfiguration) {
+        val client = createClient(config)
+        withProject(client, "TestProjectWithoutDescription") { project ->
+            // The default getProject response carries no explicit fields spec; an unset description must be absent.
+            assertNull(client.getProject(project.id).description)
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("teamcityContexts")
+    fun testProjectLocatorByParameterEquals(config: TeamcityTestConfiguration) {
+        val client = createClient(config)
+        val uniqueSuffix = UUID.randomUUID().toString().replace("-", "_")
+        val parameterName = "PARAM_EQUALS_TEST_$uniqueSuffix"
+        withProject(client, "TestProjectLocatorParameterEquals_$uniqueSuffix") { project ->
+            client.createParameter(ConfigurationType.PROJECT, project.id, parameterName, "expectedValue")
+            val locator = ProjectLocator(
+                parameter = listOf(
+                    PropertyLocator(
+                        name = parameterName,
+                        value = "expectedValue",
+                        matchType = PropertyLocator.MatchType.EQUALS,
+                    ),
+                ),
+            )
+            val projects = client.getProjectsWithLocatorAndFields(locator, "project(id,name,webUrl,href)").projects
+            assertEquals(listOf(project.id), projects.map { it.id })
+        }
+    }
+
+    @ParameterizedTest
+    @MethodSource("teamcityContexts")
     fun getBuildTypes(config: TeamcityTestConfiguration) {
         val client = createClient(config)
         assertEquals(client.getBuildTypes(), TeamcityBuildTypes())
