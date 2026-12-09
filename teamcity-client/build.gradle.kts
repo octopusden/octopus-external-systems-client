@@ -217,5 +217,8 @@ tasks.register<Test>("unitTest") {
     val testSourceSet = sourceSets["test"]
     testClassesDirs = testSourceSet.output.classesDirs
     classpath = testSourceSet.runtimeClasspath
-    filter { includeTestsMatching("*LocatorTest") }
+    filter {
+        includeTestsMatching("*LocatorTest")
+        includeTestsMatching("*ConstructionTest")
+    }
 }
