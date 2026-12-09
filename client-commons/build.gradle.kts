@@ -17,11 +17,16 @@ dependencies {
     api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.0")
-    testImplementation("ch.qos.logback:logback-classic:1.3.14")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.9.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.9.0")
 }
 
 tasks.getByName<Test>("test") {
     useJUnitPlatform()
+    // FeignLogLevelTest scans the sources of all modules, so they must invalidate the test task
+    inputs.files(
+        rootProject.fileTree(rootDir) {
+            include("*/src/main/**/*.kt", "*/src/main/**/*.java")
+        },
+    )
 }

@@ -15,6 +15,7 @@ import feign.codec.Encoder
 import feign.httpclient.ApacheHttpClient
 import feign.jackson.JacksonDecoder
 import feign.jackson.JacksonEncoder
+import feign.slf4j.Slf4jLogger
 import org.octopusden.octopus.infrastructure.artifactory.client.dto.AqlBuildSearchResponse
 import org.octopusden.octopus.infrastructure.artifactory.client.dto.AqlSearchResponse
 import org.octopusden.octopus.infrastructure.artifactory.client.dto.BuildInfo
@@ -25,7 +26,6 @@ import org.octopusden.octopus.infrastructure.artifactory.client.dto.PromoteDocke
 import org.octopusden.octopus.infrastructure.artifactory.client.dto.SystemVersion
 import org.octopusden.octopus.infrastructure.artifactory.client.dto.Tokens
 import org.octopusden.octopus.infrastructure.client.commons.ClientParametersProvider
-import org.octopusden.octopus.infrastructure.client.commons.RedactingSlf4jLogger
 import java.nio.charset.StandardCharsets
 
 @Suppress("unused")
@@ -124,7 +124,7 @@ class ArtifactoryClassicClient(
                     }
                 }.decoder(JacksonDecoder(objectMapper))
                 .requestInterceptor(interceptor)
-                .logger(RedactingSlf4jLogger(ArtifactoryClient::class.java))
+                .logger(Slf4jLogger(ArtifactoryClient::class.java))
                 .logLevel(logLevel)
         }
 
@@ -135,7 +135,7 @@ class ArtifactoryClassicClient(
             errorDecoder: ArtifactoryClientErrorDecoder,
             feignClient: Client,
         ): ArtifactoryClient =
-            buildFeignBuilder(feignClient, interceptor, objectMapper, Logger.Level.FULL)
+            buildFeignBuilder(feignClient, interceptor, objectMapper, Logger.Level.BASIC)
                 .errorDecoder(errorDecoder)
                 .target(ArtifactoryClient::class.java, apiUrl)
 

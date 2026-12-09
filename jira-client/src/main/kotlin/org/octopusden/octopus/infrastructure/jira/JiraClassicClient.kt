@@ -9,8 +9,8 @@ import feign.RequestInterceptor
 import feign.httpclient.ApacheHttpClient
 import feign.jackson.JacksonDecoder
 import feign.jackson.JacksonEncoder
+import feign.slf4j.Slf4jLogger
 import org.octopusden.octopus.infrastructure.client.commons.ClientParametersProvider
-import org.octopusden.octopus.infrastructure.client.commons.RedactingSlf4jLogger
 import org.octopusden.octopus.infrastructure.jira.dto.ActiveSprintResponse
 import org.octopusden.octopus.infrastructure.jira.dto.CreateIssueFields
 import org.octopusden.octopus.infrastructure.jira.dto.Issue
@@ -81,8 +81,8 @@ class JiraClassicClient(
             .encoder(JacksonEncoder(objectMapper))
             .decoder(JacksonDecoder(objectMapper))
             .requestInterceptor(interceptor)
-            .logger(RedactingSlf4jLogger(JiraClient::class.java))
-            .logLevel(Logger.Level.FULL)
+            .logger(Slf4jLogger(JiraClient::class.java))
+            .logLevel(Logger.Level.BASIC)
             .target(JiraClient::class.java, apiUrl)
     }
 }

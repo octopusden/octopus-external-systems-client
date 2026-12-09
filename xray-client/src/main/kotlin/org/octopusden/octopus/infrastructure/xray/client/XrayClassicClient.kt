@@ -10,8 +10,8 @@ import feign.RequestInterceptor
 import feign.httpclient.ApacheHttpClient
 import feign.jackson.JacksonDecoder
 import feign.jackson.JacksonEncoder
+import feign.slf4j.Slf4jLogger
 import org.octopusden.octopus.infrastructure.client.commons.ClientParametersProvider
-import org.octopusden.octopus.infrastructure.client.commons.RedactingSlf4jLogger
 import org.octopusden.octopus.infrastructure.xray.client.dto.ArtifactStatusRequest
 import org.octopusden.octopus.infrastructure.xray.client.dto.ArtifactSummaryRequest
 import org.octopusden.octopus.infrastructure.xray.client.dto.ComponentSummaryRequest
@@ -60,7 +60,7 @@ class XrayClassicClient(
                 .decoder(JacksonDecoder(objectMapper))
                 .errorDecoder(XrayClientErrorDecoder())
                 .requestInterceptor(interceptor)
-                .logger(RedactingSlf4jLogger(XrayClient::class.java))
+                .logger(Slf4jLogger(XrayClient::class.java))
                 .logLevel(Logger.Level.BASIC)
                 .target(XrayClient::class.java, apiUrl)
     }
