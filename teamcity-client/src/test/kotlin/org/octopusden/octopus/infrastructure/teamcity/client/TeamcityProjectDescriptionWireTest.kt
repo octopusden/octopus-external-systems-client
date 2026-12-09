@@ -105,9 +105,36 @@ class TeamcityProjectDescriptionWireTest {
         assertNull(client.getProject("MyProject").description)
     }
 
-    private fun projectJson(descriptionField: String) =
-        "{\"id\":\"MyProject\",\"name\":\"My Project\",$descriptionField" +
-            "\"href\":\"/app/rest/latest/projects/id%3AMyProject\",\"webUrl\":\"http://localhost/project.html?projectId=MyProject\"}"
+    @Test
+    fun testGetProjectWithNestedProjects() {
+        responseBody = projectJson(
+            "\"description\":\"root\",",
+            "\"parentProject\":${projectJson("\"description\":\"parent\",", id = "Parent")}," +
+                "\"projects\":{\"count\":1,\"project\":[${projectJson("\"description\":\"child\",", id = "Child")}]},",
+        )
+        val project = client.getProject("MyProject")
+        assertEquals("root", project.description)
+        assertEquals("parent", project.parentProject?.description)
+        assertEquals("Parent", project.parentProject?.id)
+        val child = project.projects!!.projects.single()
+        assertEquals("child", child.description)
+        assertEquals("Child", child.id)
+    }
+
+    @Test
+    fun testDescriptionIsNotPartOfEquality() {
+        responseBody = projectJson("\"description\":\"a\",")
+        val withDescription = client.getProject("MyProject")
+        responseBody = projectJson("")
+        assertEquals(client.getProject("MyProject"), withDescription)
+    }
+
+    private fun projectJson(
+        descriptionField: String,
+        extraFields: String = "",
+        id: String = "MyProject",
+    ) = "{\"id\":\"$id\",\"name\":\"My Project\",$descriptionField$extraFields" +
+        "\"href\":\"/app/rest/latest/projects/id%3AMyProject\",\"webUrl\":\"http://localhost/project.html?projectId=MyProject\"}"
 
     private companion object {
         const val DESCRIPTION = "state=\"started\" {a=b} back\\slash é中文 ☃\nsecond line"
