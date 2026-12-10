@@ -59,6 +59,11 @@ class TeamcityClassicClient(
 
     override fun getProject(locator: ProjectLocator) = client.getProject(locator)
 
+    override fun setProjectDescription(
+        locator: ProjectLocator,
+        description: String,
+    ) = client.setProjectDescription(locator, description)
+
     override fun getProjects(locator: ProjectLocator) = client.getProjects(locator)
 
     override fun createBuildType(dto: TeamcityCreateBuildType) = client.createBuildType(dto)

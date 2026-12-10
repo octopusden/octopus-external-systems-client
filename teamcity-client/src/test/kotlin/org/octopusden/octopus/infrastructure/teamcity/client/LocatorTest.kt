@@ -63,6 +63,23 @@ class LocatorTest {
     }
 
     @Test
+    fun testProjectLocatorParameterEquals() {
+        val expected = "parameter:(matchType:equals,name:ParameterName,value:ParameterValue)"
+        val actual = locatorExpander.expand(
+            ProjectLocator(
+                parameter = listOf(
+                    PropertyLocator(
+                        name = "ParameterName",
+                        value = "ParameterValue",
+                        matchType = PropertyLocator.MatchType.EQUALS,
+                    ),
+                ),
+            ),
+        )
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun testProjectLocator() {
         val expected = "count:2000,parameter:(name:ParameterName,value:ParameterValue)"
         val actual = locatorExpander.expand(

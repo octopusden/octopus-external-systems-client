@@ -219,6 +219,7 @@ tasks.register<Test>("unitTest") {
     classpath = testSourceSet.runtimeClasspath
     filter {
         includeTestsMatching("*LocatorTest")
+        includeTestsMatching("*ProjectDescriptionWireTest")
         includeTestsMatching("*ConstructionTest")
     }
 }

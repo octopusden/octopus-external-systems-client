@@ -74,6 +74,14 @@ interface TeamcityClient {
         @Param("locator", expander = Locator::class) locator: ProjectLocator,
     ): TeamcityProject
 
+    @RequestLine("PUT $REST/projects/{locator}/description")
+    @Headers("Content-Type: text/plain")
+    @Body("{description}")
+    fun setProjectDescription(
+        @Param("locator", expander = Locator::class) locator: ProjectLocator,
+        @Param("description") description: String,
+    )
+
     @RequestLine("GET $REST/projects?locator={locator}")
     @Headers("Accept: application/json")
     fun getProjects(
@@ -576,6 +584,11 @@ enum class ConfigurationType(
 fun TeamcityClient.deleteProject(id: String) = deleteProject(ProjectLocator(id = id))
 
 fun TeamcityClient.getProject(id: String) = getProject(ProjectLocator(id = id))
+
+fun TeamcityClient.setProjectDescription(
+    id: String,
+    description: String,
+) = setProjectDescription(ProjectLocator(id = id), description)
 
 fun TeamcityClient.createBuildType(
     projectId: String,
