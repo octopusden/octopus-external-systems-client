@@ -82,7 +82,7 @@ class JiraClassicClient(
             .decoder(JacksonDecoder(objectMapper))
             .requestInterceptor(interceptor)
             .logger(Slf4jLogger(JiraClient::class.java))
-            .logLevel(Logger.Level.FULL)
+            .logLevel(Logger.Level.BASIC)
             .target(JiraClient::class.java, apiUrl)
     }
 }

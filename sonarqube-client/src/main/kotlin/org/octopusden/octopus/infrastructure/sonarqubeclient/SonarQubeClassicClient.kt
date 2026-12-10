@@ -52,7 +52,7 @@ class SonarQubeClassicClient(
             .decoder(JacksonDecoder(objectMapper))
             .requestInterceptor(interceptor)
             .logger(Slf4jLogger(SonarQubeClient::class.java))
-            .logLevel(Logger.Level.FULL)
+            .logLevel(Logger.Level.BASIC)
             .target(SonarQubeClient::class.java, apiUrl)
     }
 }

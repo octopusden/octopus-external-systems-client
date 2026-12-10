@@ -196,7 +196,7 @@ class BitbucketClassicClient(
                 .errorDecoder(BitbucketClientErrorDecoder(objectMapper))
                 .requestInterceptor(interceptor)
                 .logger(Slf4jLogger(BitbucketClient::class.java))
-                .logLevel(Logger.Level.FULL)
+                .logLevel(Logger.Level.BASIC)
                 .target(BitbucketClient::class.java, apiUrl)
     }
 }

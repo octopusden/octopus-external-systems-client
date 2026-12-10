@@ -181,7 +181,7 @@ class GiteaClassicClient(
                 .decoder(GiteaClientDecoder(objectMapper))
                 .requestInterceptor(interceptor)
                 .logger(Slf4jLogger(GiteaClient::class.java))
-                .logLevel(Logger.Level.FULL)
+                .logLevel(Logger.Level.BASIC)
                 .target(GiteaClient::class.java, apiUrl)
     }
 }

@@ -359,7 +359,7 @@ class TeamcityClassicClient(
             .decoder(TeamcityClientDecoder(objectMapper))
             .requestInterceptor(interceptor)
             .logger(Slf4jLogger(TeamcityClient::class.java))
-            .logLevel(Logger.Level.FULL)
+            .logLevel(Logger.Level.BASIC)
             .target(TeamcityClient::class.java, apiUrl)
     }
 }
