@@ -103,6 +103,10 @@ octopusQuality {
         // when coverage grows.
         overallMinimum.set(BigDecimal("0.06"))
     }
+    familyVersions {
+        align.set(true)
+        failOnViolation.set(true)
+    }
 }
 
 nexusPublishing {
